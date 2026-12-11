@@ -782,3 +782,14 @@
 }
 /* «Вход»: «Критерии вступления в C-Growth» + строка «Вход бесплатный, по заявке» (11.12) */
 .w-join-copy > p.w-join-sub { font: 400 var(--fs-lead)/1.4 var(--text); letter-spacing: 0; color: var(--ink-soft); }
+/* Телефон (Марина 11.12): карточки резидентов мельче — видно 1,7 карточки; стрелки в каруселях не нужны, листают пальцем */
+@media (max-width: 640px) {
+  .who .carousel { --card: 58%; }
+  .who .arrow, .reviews .arrow { display: none; }
+  .who .carousel, .reviews .carousel { padding-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .who .residents .badge-a b { padding: var(--s3) var(--s3) var(--s1); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .who .residents .badge-a .ca-pos { padding: 0 var(--s3); }
+  .who .residents .badge-a .ca-comp { padding-left: var(--s3); }
+}
