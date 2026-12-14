@@ -48,7 +48,7 @@
   }
 
   // Форма. Обязательные поля проверяет сам браузер (родные сообщения на языке пользователя).
-  // TODO: подключить отправку (бот Веры / Google-таблица / CRM). Данные не кладём в URL.
+  // Отправка: POST в веб-приложение Apps Script (data-endpoint формы) → коллектор → CRM. Данные не кладём в URL.
   var form = document.querySelector('[data-form]');
   if (form) (function () { // на страницах-превью формы может не быть
   var topicInput = form.querySelector('input[name="topic"]');
