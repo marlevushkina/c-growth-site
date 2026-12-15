@@ -77,7 +77,7 @@
   });
   // Обязательные поля — Имя, Telegram, Должность, Компания; LinkedIn по желанию.
   // С JS подсвечиваем сразу все пустые поля и пишем под каждым
-  // родное сообщение браузера (без JS остаётся обычная проверка браузера).
+  // «Заполните это поле» (без JS остаётся обычная проверка браузера).
   form.noValidate = true;
   function showError(input) {
     var field = input.closest('.field');
@@ -96,7 +96,9 @@
       input.setAttribute('aria-describedby', err.id);
     }
     // Своё сообщение, если значение не по шаблону (LinkedIn: нужна ссылка на linkedin.com, F27)
-    err.textContent = input.validity.patternMismatch && input.getAttribute('data-pattern-msg') || input.validationMessage;
+    // Пустое поле — всегда по-русски: родной текст браузера идёт на языке телефона («Fill out this field»)
+    err.textContent = input.validity.valueMissing ? 'Заполните это поле'
+      : input.validity.patternMismatch && input.getAttribute('data-pattern-msg') || input.validationMessage;
     field.classList.add('is-error');
     input.setAttribute('aria-invalid', 'true');
   }
