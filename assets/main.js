@@ -143,7 +143,7 @@
         btn.removeAttribute('aria-busy');
         // Подпись по текущему режиму, а не сохранённая: режим могли переключить, пока шёл запрос
         submitLabel.nodeValue = taskField.hidden ? 'Вступить' : 'Обсудить задачу';
-        say('Не получилось отправить. Напиши <a href="https://t.me/veracgrowthbot" target="_blank" rel="noopener">Вере</a> в Telegram.');
+        say('Не получилось отправить. Напиши <a href="https://t.me/cgrowthchatbot?start=site" target="_blank" rel="noopener">Коре</a> в Telegram.');
       });
   });
   })();
