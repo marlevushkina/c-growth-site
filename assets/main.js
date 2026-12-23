@@ -136,6 +136,7 @@
         if (!res || res.ok !== true) throw new Error('not ok');
         btn.removeAttribute('aria-busy');
         form.classList.add('is-sent');
+        if (window.cgGoal) window.cgGoal('form_submit'); // цель Метрики, assets/metrika.js
         say('<b class="form-done">Спасибо, заявку получили!</b>Свяжемся в Telegram. Пока ждёте, загляните в <a href="https://t.me/cgrowthglobal" target="_blank" rel="noopener">канал комьюнити</a>.'); // текст Марины 10.12
       })
       .catch(function () {
