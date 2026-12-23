@@ -265,6 +265,16 @@
     zDesk.addEventListener('change', allOn);
   }
 
+  // Встречи: со следующего дня после даты у прошедшей нет никаких кнопок и подписей, обложка цветная (Марина 23.12)
+  var now = new Date();
+  var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+  [].forEach.call(document.querySelectorAll('.ev-list .ev'), function (ev) {
+    var time = ev.querySelector('time[datetime]');
+    if (!time || time.getAttribute('datetime') >= today) return;
+    ev.classList.remove('is-past');
+    [].forEach.call(ev.querySelectorAll('a, button, .ev-past'), function (el) { el.parentNode.removeChild(el); });
+  });
+
   // Ленты (карусели, отзывы, встречи) в порядке Tab только когда их правда можно прокрутить:
   // на десктопе «Встречи декабря» помещаются целиком — фокус на них был бы пустой остановкой (F31)
   var scrollers = [].slice.call(document.querySelectorAll('.residents[tabindex], .ev-list[tabindex]'));
