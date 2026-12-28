@@ -49,6 +49,14 @@
 
   // Форма. Обязательные поля проверяет сам браузер (родные сообщения на языке пользователя).
   // Отправка: POST в веб-приложение Apps Script (data-endpoint формы) → коллектор → CRM. Данные не кладём в URL.
+  // 12 случайных знаков [a-z0-9] — ключ заявки для Коры. Нет crypto — без ключа и без кнопки.
+  function coraKey() {
+    if (!window.crypto || !window.crypto.getRandomValues) return '';
+    var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', out = '', buf = new Uint8Array(48);
+    window.crypto.getRandomValues(buf);
+    for (var i = 0; i < buf.length && out.length < 12; i++) if (buf[i] < 252) out += abc.charAt(buf[i] % 36);
+    return out.length === 12 ? out : '';
+  }
   var form = document.querySelector('[data-form]');
   if (form) (function () { // на страницах-превью формы может не быть
   var topicInput = form.querySelector('input[name="topic"]');
@@ -124,6 +132,9 @@
     var q = new URLSearchParams(location.search);
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { if (q.get(k)) data.set(k, q.get(k)); });
     data.set('referer', document.referrer || '');
+    // Кнопка «Узнать решение у Коры»: выключена, пока у формы нет data-cora-bridge="1" (включать вместе с VERA_SITE_BRIDGE)
+    var key = form.getAttribute('data-cora-bridge') === '1' ? coraKey() : '';
+    if (key) data.set('key', key);
     // Пока идёт запрос: кнопка недоступна, aria-busy, подпись «Отправляем…» (F9)
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
@@ -137,7 +148,10 @@
         btn.removeAttribute('aria-busy');
         form.classList.add('is-sent');
         if (window.cgGoal) window.cgGoal('form_submit'); // цель Метрики, assets/metrika.js
-        say('<b class="form-done">Спасибо, заявку получили!</b>Свяжемся в Telegram. Пока ждёте, загляните в <a href="https://t.me/cgrowthglobal" target="_blank" rel="noopener">канал комьюнити</a>.'); // текст Марины 10.12
+        say('<b class="form-done">Спасибо, заявку получили!</b>' + (key
+          ? 'Решение пришлёт Кора, AI-ассистент комьюнити: открой её в Telegram и нажми Start. Если не получится, решение пришлёт Никита, наш комьюнити-менеджер.'
+            + '<a class="btn btn-ink btn-lg form-cora" href="https://t.me/cgrowthchatbot?start=site_' + key + '" target="_blank" rel="noopener">Узнать решение у Коры</a>'
+          : 'Свяжемся в Telegram. Пока ждёте, загляните в <a href="https://t.me/cgrowthglobal" target="_blank" rel="noopener">канал комьюнити</a>.')); // текст Марины 10.12
       })
       .catch(function () {
         btn.disabled = false;
