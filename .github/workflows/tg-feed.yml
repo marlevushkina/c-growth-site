@@ -1,10 +1,10 @@
-# Блок «Telegram-канал» на главной: раз в день берёт 5 последних постов t.me/s/cgrowthglobal.
+# Блок «Telegram-канал» на главной: раз в час берёт 5 последних постов t.me/s/cgrowthglobal.
+# Было 2 раза в день: GitHub запускал расписание на 4-7 часов позже (замер 24-28.12.2026), утренний пост вставал вечером.
 # Нет новых постов — нет коммита. Скрипт — копия site-v4/tools/build_tg_feed.py из klevrs-agent-workspace.
 name: Telegram feed
 on:
   schedule:
-    - cron: "17 10 * * *"
-    - cron: "17 16 * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

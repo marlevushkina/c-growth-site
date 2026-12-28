@@ -63,6 +63,8 @@ def parse(page):
         t = re.search(r'<time datetime="([^"]+)"', chunk)
         body = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', chunk, re.S)
         img = re.search(r"tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)", chunk)
+        if not img:  # пост с видео: кадр-обложка ролика (28.12: пост 1538 встал бы пустой рамкой)
+            img = re.search(r"tgme_widget_message_video_thumb[^>]*background-image:url\('([^']+)'\)", chunk)
         text = text_of(body.group(1)) if body else ''
         if not text:
             continue
