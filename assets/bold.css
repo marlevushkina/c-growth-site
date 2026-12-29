@@ -793,3 +793,8 @@
   .who .residents .badge-a .ca-pos { padding: 0 var(--s3); }
   .who .residents .badge-a .ca-comp { padding-left: var(--s3); }
 }
+
+/* Встречи: в месяце 3 встречи — 3 колонки от левого края; дата под обложкой, потому что на обложках января её нет (29.12) */
+@media (min-width: 861px) {
+  .ev-lean .ev-three { --ev: min(calc((100% - 2 * var(--s5)) / 3), calc(100svh - var(--header-h) - 330px)); grid-template-columns: repeat(3, var(--ev)); justify-content: start; }
+}

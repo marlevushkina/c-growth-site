@@ -16,7 +16,7 @@
 
 Анонсы встреч, которые уже стоят в блоке «Встречи декабря» (id="events" в той же странице), в ленту не идут (F25):
   - номера из EVENT_POSTS ниже (1519 — Vibe Code & Network, 1521 — C-Growth Insights);
-  - и сами по ключам блока встреч: пост, в первой строке которого есть название встречи (часть заголовка <h3>
+  - и сами по ключам блока встреч: пост со ссылкой Luma из этого блока; пост, в первой строке которого есть название встречи (часть заголовка <h3>
     до двоеточия, без года), или пост-календарь, где названы 2+ даты встреч блока (напр. 1514 «Декабрь в C-Growth»).
   Повтор уже взятого поста (то же начало текста) тоже пропускается, из двух остаётся тот, что с картинкой. Вместо них лента добирается следующими постами (скрипт листает канал назад, до 5 страниц).
   Что отброшено и почему — печатается при запуске. Сменился блок встреч → EVENT_POSTS поправить, ключи подтянутся сами.
@@ -34,7 +34,7 @@ UA = 'Mozilla/5.0 (site-feed-builder)'
 # Посты без своей картинки: номер поста -> картинка из assets (путь от папки site-v4)
 FALLBACK = {1519: 'assets/events/2026-12-02.webp'}
 # Посты-анонсы встреч из блока «Встречи декабря» — в ленту не берём, там они уже есть
-EVENT_POSTS = {1519, 1521}
+EVENT_POSTS = {1519, 1521, 1533, 1536}
 
 
 def fetch(url):
@@ -49,6 +49,9 @@ def text_of(fragment):
     s = html.unescape(s)
     s = re.sub(r'[ \t ]+', ' ', s)
     return re.sub(r'\n{2,}', '\n', s).strip()
+
+
+LUMA = r'href="https://(?:luma\.com|lu\.ma)/([\w-]+)'  # ссылка на регистрацию: по ней узнаём анонс, пока номер поста неизвестен
 
 
 def parse(page):
@@ -69,7 +72,7 @@ def parse(page):
         if not text:
             continue
         posts.append(dict(num=int(m.group(1)), date=t.group(1)[:10] if t else '', text=text,
-                          img=img.group(1) if img else None))
+                          img=img.group(1) if img else None, luma=set(re.findall(LUMA, chunk))))
     posts.sort(key=lambda p: p['num'])
     return posts
 
@@ -81,16 +84,16 @@ def norm(s):
 
 
 def event_keys(src):
-    """Названия и даты встреч из блока id="events" страницы: [названия], [даты дд.мм]."""
+    """Из блока id="events" страницы: [названия], [даты дд.мм], {коды ссылок Luma}."""
     m = re.search(r'<section[^>]*id="events".*?</section>', src, re.S)
     if not m:
-        return [], []
+        return [], [], set()
     block = m.group(0)
     # <h3> карточки: «Название: подзаголовок» (было до 11.12) или «дд.мм, тип: Название: подзаголовок» (карточка = обложка + кнопка, h3 для читалок)
     heads = [re.sub(r'^\d\d\.\d\d,[^:]*:\s*', '', re.sub(r'<[^>]+>', '', h).strip()) for h in re.findall(r'<h3[^>]*>(.*?)</h3>', block, re.S)]
     names = [norm(h.split(':')[0]) for h in heads]
-    dates = re.findall(r'<time datetime="\d{4}-(\d\d)-(\d\d)"', block)
-    return [n for n in names if len(n) >= 8], ['%s.%s' % (d, mo) for mo, d in dates]
+    dates = sorted(set(re.findall(r'<time datetime="\d{4}-(\d\d)-(\d\d)"', block)))  # дата в карточке стоит 2 раза: в h3 и под обложкой
+    return [n for n in names if len(n) >= 8], ['%s.%s' % (d, mo) for mo, d in dates], set(re.findall(LUMA, block))
 
 
 def title_of(text):
@@ -148,13 +151,15 @@ def main():
     src = open(a.target, encoding='utf-8').read()
     if '<!-- tg-feed:start -->' not in src:
         sys.exit('В %s нет меток <!-- tg-feed:start --> / <!-- tg-feed:end -->' % a.target)
-    names, dates = event_keys(src)
+    names, dates, luma = event_keys(src)
 
     def reason(p):
         if p['num'] in skip:
             return '--skip'
         if p['num'] in EVENT_POSTS:
             return 'EVENT_POSTS'
+        if p['luma'] & luma:
+            return 'ссылка Luma встречи из блока'
         first = norm(next(l for l in p['text'].split('\n') if l.strip()))  # только первая строка: в конце постов встречи часто упомянуты рекламой
         hit = next((n for n in names if n in first), None)
         if hit:
